@@ -1,0 +1,51 @@
+/* ---------------------------------------------------------------------------
+   Shared scrollbar for the standalone demos under public/lab/<slug>/play/.
+   Demos do not load the Astro site styles, so they get their own copy of the
+   same thin / rounded / theme-aware scrollbar. See src/styles/tokens.css for
+   the site version.
+
+   Light pages use a dark translucent thumb; pages with a dark surface add
+   data-demo-theme="dark" on <html>.
+   -------------------------------------------------------------------------- */
+
+:root {
+  --demo-scrollbar-size: 10px;
+  --demo-scrollbar-track: transparent;
+  --demo-scrollbar-thumb: rgba(16, 16, 20, 0.24);
+  --demo-scrollbar-thumb-hover: rgba(16, 16, 20, 0.44);
+}
+
+html[data-demo-theme="dark"] {
+  --demo-scrollbar-thumb: rgba(242, 241, 238, 0.26);
+  --demo-scrollbar-thumb-hover: rgba(242, 241, 238, 0.46);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--demo-scrollbar-thumb) var(--demo-scrollbar-track);
+}
+
+*::-webkit-scrollbar {
+  width: var(--demo-scrollbar-size);
+  height: var(--demo-scrollbar-size);
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--demo-scrollbar-track);
+}
+
+*::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: var(--demo-scrollbar-thumb);
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--demo-scrollbar-thumb-hover);
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}

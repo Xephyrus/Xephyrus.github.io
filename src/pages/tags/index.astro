@@ -1,0 +1,50 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { SITE_TITLE } from "../../consts";
+import { getAllTags } from "../../lib/posts";
+import { withBase } from "../../lib/site";
+import "../../styles/blog.css";
+
+const tags = await getAllTags();
+const tagList = [...tags.entries()].sort((a, b) =>
+  a[0].localeCompare(b[0], "zh-CN"),
+);
+---
+
+<BaseLayout title={`标签 | ${SITE_TITLE}`} description="按标签浏览博客文章。">
+  <div class="page-frame">
+    <header class="page-head page-inner">
+      <p class="hud page-head__index" data-reveal>01 / INDEX</p>
+      <div class="archive-head">
+        <h1 data-reveal>标签</h1>
+        <p class="page-head__lede" data-reveal>
+          共 {tagList.length} 个标签。按拼音与字母混合排序，点击进入对应文章。
+        </p>
+      </div>
+    </header>
+
+    <div class="page-inner" style="padding-top: 0">
+      <div class="tags-index" data-reveal>
+        {
+          tagList.map(([tag, count]) => (
+            <a class="tag-row" href={withBase(`/tags/${encodeURIComponent(tag)}/`)}>
+              <span class="tag-row__name">#{tag}</span>
+              <span class="tag-row__count">{count} 篇</span>
+              <svg
+                class="tag-row__arrow"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</BaseLayout>

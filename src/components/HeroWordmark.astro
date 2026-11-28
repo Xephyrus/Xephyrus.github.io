@@ -1,0 +1,22 @@
+---
+interface Props {
+  text?: string;
+}
+
+const { text = "XEPHYRUS" } = Astro.props;
+const letters = [...text];
+---
+
+<div class="wordmark" role="img" aria-label={text}>
+  {
+    letters.map((letter, index) => (
+      <span
+        class="wordmark__letter"
+        aria-hidden="true"
+        style={`--i:${index + 1}`}
+      >
+        {letter}
+      </span>
+    ))
+  }
+</div>

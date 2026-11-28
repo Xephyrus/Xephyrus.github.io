@@ -1,0 +1,144 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { SITE_TITLE } from "../../consts";
+import { demos, getDemo } from "../../data/demos";
+import { withBase } from "../../lib/site";
+import "../../styles/lab.css";
+
+export function getStaticPaths() {
+  return demos.map((demo) => ({
+    params: { slug: demo.slug },
+    props: { demo },
+  }));
+}
+
+const { demo } = Astro.props;
+const currentIndex = demos.findIndex((item) => item.slug === demo.slug);
+const prev = demos[currentIndex - 1];
+const next = demos[currentIndex + 1];
+const playUrl = withBase(`/lab/${demo.slug}/play/index.html`);
+const notesId = `notes-${demo.slug}`;
+
+if (!getDemo(demo.slug)) {
+  throw new Error(`Unknown demo: ${demo.slug}`);
+}
+---
+
+<BaseLayout
+  title={`${demo.title} | 实验室 | ${SITE_TITLE}`}
+  description={demo.description}
+>
+  <div class="page-frame">
+    <header class="demo-head page-inner">
+      <p class="hud demo-head__kicker">
+        <a href={withBase("/lab/")}>← 实验室</a>
+        <span>LAB / {demo.index}</span>
+        <span>/ {demo.category}</span>
+      </p>
+      <h1>{demo.title}</h1>
+      <p class="demo-head__lede">{demo.description}</p>
+      <div class="demo-meta">
+        <span>{demo.category}</span>
+        <span>{demo.year}</span>
+        {
+          demo.stack.map((item) => (
+            <span>{item}</span>
+          ))
+        }
+      </div>
+    </header>
+
+    <div class="page-inner">
+      <div class="demo-frame" data-reveal>
+        <div class="demo-frame__bar">
+          <div class="demo-frame__dots" aria-hidden="true">
+            <i></i><i></i><i></i>
+          </div>
+          <span class="demo-frame__path">{playUrl}</span>
+          <a
+            class="demo-frame__open"
+            href={playUrl}
+            target="_blank"
+            rel="noopener noreferrer">运行 demo ↗</a
+          >
+        </div>
+        <a
+          class="demo-frame__shot"
+          href={playUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`打开「${demo.title}」交互演示`}
+        >
+          <img
+            src={withBase(demo.screenshot)}
+            alt={`${demo.title} 界面截图`}
+            width="1280"
+            height="800"
+            loading="lazy"
+            decoding="async"
+          />
+          <span class="demo-frame__play">
+            <svg
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M8 5v14l11-7z"></path>
+            </svg>
+            点击打开交互演示
+          </span>
+        </a>
+        <p class="demo-frame__hint">
+          静态截图预览 · 完整 demo 在新窗口运行，避免旧版运行时拖慢本页。
+        </p>
+      </div>
+
+      <section class="demo-notes" aria-labelledby={notesId}>
+        <div>
+          <p class="hud hud--faint">01 / NOTES</p>
+          <h2 id={notesId}>实现要点</h2>
+          <ol>
+            {
+              demo.notes.map((note) => (
+                <li>{note}</li>
+              ))
+            }
+          </ol>
+        </div>
+
+        <aside class="demo-aside">
+          <h3>技术栈</h3>
+          <ul>
+            {
+              demo.stack.map((item) => (
+                <li>{item}</li>
+              ))
+            }
+          </ul>
+          <p class="demo-aside__year">YEAR / {demo.year} · STATIC</p>
+        </aside>
+      </section>
+
+      <nav class="demo-pager" aria-label="实验室导航">
+        {
+          prev && (
+            <a href={withBase(`/lab/${prev.slug}/`)}>
+              <span>← PREV</span>
+              <strong>{prev.title}</strong>
+            </a>
+          )
+        }
+        {
+          next && (
+            <a class="demo-pager__next" href={withBase(`/lab/${next.slug}/`)}>
+              <span>NEXT →</span>
+              <strong>{next.title}</strong>
+            </a>
+          )
+        }
+      </nav>
+    </div>
+  </div>
+</BaseLayout>

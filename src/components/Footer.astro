@@ -1,0 +1,100 @@
+---
+import BrandMark from "./BrandMark.astro";
+import { SITE_AUTHOR, SITE_TITLE } from "../consts";
+import { withBase } from "../lib/site";
+
+const year = new Date().getFullYear();
+const resolveHref = (href: string) =>
+  href.startsWith("http") || href.startsWith("#") ? href : withBase(href);
+
+const columns = [
+  {
+    title: "站点",
+    links: [
+      { text: "首页", href: "/" },
+      { text: "实验室", href: "/lab/" },
+      { text: "博客", href: "/blog/" },
+      { text: "标签", href: "/tags/" },
+      { text: "关于", href: "/about/" },
+    ],
+  },
+  {
+    title: "订阅",
+    links: [
+      { text: "RSS", href: "/rss.xml" },
+      { text: "Sitemap", href: "/sitemap/" },
+      { text: "GitHub", href: "https://github.com/Xephyrus/Xephyrus.github.io" },
+    ],
+  },
+  {
+    title: "社交",
+    links: [
+      { text: "X / Twitter", href: "https://x.com/maoshen63787226" },
+      {
+        text: "Facebook",
+        href: "https://www.facebook.com/profile.php?id=100082298897739",
+      },
+      { text: "Reddit", href: "https://www.reddit.com/user/IdealTimely4730" },
+    ],
+  },
+  {
+    title: "更多",
+    links: [
+      {
+        text: "设计参考",
+        href: "https://getartcraft.com/",
+      },
+      { text: "Astro", href: "https://astro.build/" },
+      { text: "回到顶部", href: "#main-content" },
+    ],
+  },
+];
+---
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__grid">
+      <div class="site-footer__cell site-footer__brand">
+        <a class="brand" href={withBase("/")} aria-label={SITE_TITLE}>
+          <BrandMark class="brand__mark" size={24} />
+          <span class="brand__name">XEPHYRUS</span>
+        </a>
+        <p class="site-footer__desc">
+          技术分享与效果实验室：记录前端工程实践，也收藏可以直接打开玩的界面实验。保持好奇，持续构建。
+        </p>
+      </div>
+
+      {
+        columns.map((column) => (
+          <nav class="site-footer__cell" aria-label={column.title}>
+            <p class="hud site-footer__col-title">{column.title}</p>
+            <ul class="site-footer__list">
+              {column.links.map((link) => (
+                <li>
+                  <a
+                    href={resolveHref(link.href)}
+                    target={link.href.startsWith("http") ? "_blank" : undefined}
+                    rel={
+                      link.href.startsWith("http")
+                        ? "noopener noreferrer"
+                        : undefined
+                    }
+                  >
+                    {link.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+    </div>
+
+    <div class="site-footer__bottom">
+      <p class="hud hud--faint">
+        © {year} {SITE_AUTHOR} · 保留所有权利
+      </p>
+      <p class="hud hud--faint">Astro 7 · pnpm 12 · 手写 CSS</p>
+    </div>
+  </div>
+</footer>

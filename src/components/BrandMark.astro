@@ -1,0 +1,26 @@
+---
+import { Image } from "astro:assets";
+import wingMark from "../assets/wing-mark.png";
+
+interface Props {
+  class?: string;
+  size?: number;
+}
+
+const {
+  class: className = "brand__mark",
+  size = 24,
+} = Astro.props;
+---
+
+<Image
+  class={className}
+  src={wingMark}
+  alt=""
+  width={size}
+  height={size}
+  widths={[32, 48, 64, 96, 128]}
+  sizes={`${size}px`}
+  loading="eager"
+  decoding="async"
+/>

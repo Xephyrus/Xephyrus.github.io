@@ -1,0 +1,25 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import "../styles/post.css";
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+  <div class="page-frame">
+    <article class="page-article">
+      <div class="prose">
+        <header class="page-header">
+          <p class="hud hud--faint" style="margin-bottom: 1rem">01 / PAGE</p>
+          <h1>{title}</h1>
+        </header>
+        <slot />
+      </div>
+    </article>
+  </div>
+</BaseLayout>

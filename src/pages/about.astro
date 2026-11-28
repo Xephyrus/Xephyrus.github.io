@@ -1,0 +1,155 @@
+---
+import Page from "../layouts/Page.astro";
+import { timeline, skills } from "../data/profile";
+import { SITE_AUTHOR } from "../consts";
+import { withBase } from "../lib/site";
+---
+
+<Page
+  title="关于我"
+  description={`${SITE_AUTHOR} 的自我介绍：前端开发者，做技术分享与界面实验。`}
+>
+  <p>
+    我叫 <strong>{SITE_AUTHOR}</strong>，出生于湖南怀化下辖的一个小村庄。少年时期便对编程产生了浓厚的兴趣，并在大学接受了系统的计算机教育。通过自学，我掌握了多种前端技术栈，包括
+    React、Vue、TypeScript 等，并在实际项目中积累了开发经验。
+  </p>
+  <p>
+    我热衷于探索新技术，善于快速学习并将其应用于解决实际问题。在团队合作中，我注重沟通与协作，能够在保持代码质量的同时推动项目进展。未来，我希望在前端领域持续深耕，同时拓展至全栈开发与云原生技术，打造更完整的解决方案，并通过技术分享与社区参与，推动更多人走上编程之路。
+  </p>
+  <p>
+    除了写文章，我也习惯把做过的界面实验留下来：
+    <a href={withBase("/lab/")}>实验室</a>
+    里是一批可以直接打开操作的 demo，从纯 CSS 图形到 SVG 动画、数据可视化，都是真实写过的东西。
+  </p>
+
+  <h2>成长轨迹</h2>
+  <ul class="timeline">
+    {
+      timeline.map((item, index) => (
+        <li>
+          <span class="timeline__index">{String(index + 1).padStart(2, "0")}</span>
+          <strong>{item.year}</strong>
+          <span>{item.text}</span>
+        </li>
+      ))
+    }
+  </ul>
+
+  <h2>技术栈</h2>
+  <ul class="skills-list">
+    {skills.map((s) => <li>{s.name}</li>)}
+  </ul>
+
+  <h2>这个站点</h2>
+  <p>
+    本站使用 <a href="https://astro.build/" target="_blank" rel="noopener"
+      >Astro</a
+    >{" "}
+    构建，托管于 GitHub Pages。博客内容以 Markdown / MDX 管理，效果实验室是独立的静态页面；
+    主题支持浅色与深色。你可以在
+    <a href={withBase("/blog/")}>博客</a> 阅读文章，去
+    <a href={withBase("/lab/")}>实验室</a> 玩 demo，或通过
+    <a href={withBase("/rss.xml")}>RSS</a> 订阅更新。
+  </p>
+  <p>
+    源码开源在
+    <a
+      href="https://github.com/Xephyrus/Xephyrus.github.io"
+      target="_blank"
+      rel="noopener">GitHub</a
+    >。欢迎交流、提 Issue，或只是随便逛逛。
+  </p>
+
+  <div class="signature">
+    <p class="hud hud--faint">XEPHYRUS · LAB / BLOG</p>
+  </div>
+</Page>
+
+<style>
+  .timeline {
+    list-style: none;
+    margin: 0 0 2.5rem;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .timeline li {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(6rem, 0.4fr) minmax(0, 1fr);
+    align-items: baseline;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .timeline__index {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    color: var(--faint);
+  }
+
+  .timeline strong {
+    color: var(--ink-strong);
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 620;
+    font-stretch: 118%;
+    letter-spacing: -0.02em;
+  }
+
+  .timeline span:last-child {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+
+  .skills-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    list-style: none;
+    margin: 0 0 2.5rem;
+    padding: 0;
+  }
+
+  .skills-list li {
+    display: inline-flex;
+    align-items: center;
+    height: 30px;
+    margin: 0;
+    padding: 0 0.6rem;
+    border: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 30px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* `.prose li + li` adds a top margin to every chip after the first. */
+  .prose .skills-list li {
+    margin: 0;
+  }
+
+  .signature {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+  @media (max-width: 640px) {
+    .timeline li {
+      grid-template-columns: 2rem minmax(0, 1fr);
+    }
+
+    .timeline span:last-child {
+      grid-column: 2;
+    }
+  }
+</style>
+

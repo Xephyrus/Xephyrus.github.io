@@ -1,0 +1,63 @@
+name: Deploy to GitHub Pages
+
+# 官方文档：https://docs.astro.build/en/guides/deploy/github/
+# 使用 withastro/action@v6 完成「安装依赖 → 构建 → 上传 Pages artifact」，
+# 再用 actions/deploy-pages@v5 发布，不需要把 dist/ 提交到仓库。
+
+on:
+  push:
+    branches: [master]
+  # 允许在 Actions 页面手动触发一次部署
+  workflow_dispatch:
+
+# GitHub Pages 部署所需的最小权限
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同一时间只跑一个 Pages 部署；不要打断正在进行的发布
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install, build, and upload the site
+        uses: withastro/action@v6
+        with:
+          # 项目根目录（本仓库即根目录）
+          path: .
+          # withastro/action@v6 默认就是 Node 24，这里显式写出来
+          node-version: 24
+          # 与 package.json 的 packageManager 保持一致
+          package-manager: pnpm@12.23.0
+          # 先做类型检查，再构建；构建脚本末尾会执行 scripts/verify-dist.mjs：
+          # 检查 .nojekyll、404.html、base 路径与 1 GB 体积上限
+          build-cmd: pnpm check && pnpm build
+          out-dir: dist
+
+      # 如果改造成项目站点（https://<user>.github.io/<repo>/），
+      # 在 build job 上增加 env 覆盖即可，源码不用改：
+      # env:
+      #   SITE_URL: https://xephyrus.github.io
+      #   BASE_PATH: /<repo>
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,263 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE_TITLE, SITE_DESCRIPTION } from "../consts";
+import Skill from "../components/Skill.astro";
+import GoldenSpiral from "../components/GoldenSpiral.astro";
+import PostCard from "../components/PostCard.astro";
+import DemoCard from "../components/DemoCard.astro";
+import HeroSpiral from "../components/HeroSpiral.astro";
+import HeroWordmark from "../components/HeroWordmark.astro";
+import SectionHeader from "../components/SectionHeader.astro";
+import { skills, hobbies } from "../data/profile";
+import { demos } from "../data/demos";
+import { getAllPosts } from "../lib/posts";
+import { withBase } from "../lib/site";
+import "../styles/home.css";
+import "../styles/lab.css";
+
+const posts = await getAllPosts();
+const recentPosts = posts.slice(0, 3);
+
+// The hero field is a stack of front-end and back-end technologies.
+const tiles = [
+  { label: "TypeScript", bg: "#3178C6", fg: "#FFFFFF" },
+  { label: "SCSS", bg: "#CC6699", fg: "#FFFFFF" },
+  { label: "CSS", bg: "#1572B6", fg: "#FFFFFF" },
+  { label: "Python", bg: "#3776AB", fg: "#FFFFFF" },
+  { label: "Java", bg: "#E76F00", fg: "#FFFFFF" },
+  { label: "JavaScript", bg: "#F7DF1E", fg: "#101014" },
+  { label: "React", bg: "#20232A", fg: "#61DAFB" },
+  { label: "Vue", bg: "#42B883", fg: "#FFFFFF" },
+  { label: "Astro", bg: "#17191E", fg: "#FF5D01" },
+  { label: "Node.js", bg: "#339933", fg: "#FFFFFF" },
+  { label: "HTML", bg: "#E34F26", fg: "#FFFFFF" },
+  { label: "Tailwind", bg: "#06B6D4", fg: "#FFFFFF" },
+  { label: "Vite", bg: "#646CFF", fg: "#FFFFFF" },
+  { label: "Docker", bg: "#2496ED", fg: "#FFFFFF" },
+  { label: "Go", bg: "#00ADD8", fg: "#FFFFFF" },
+  { label: "Rust", bg: "#CE422B", fg: "#FFFFFF" },
+  { label: "SQL", bg: "#336791", fg: "#FFFFFF" },
+  { label: "Redis", bg: "#DC382D", fg: "#FFFFFF" },
+];
+
+const latestDate = posts[0]?.data.pubDate;
+const latestLabel = latestDate
+  ? latestDate
+      .toLocaleDateString("zh-CN", { year: "numeric", month: "2-digit" })
+      .replace(/\//g, ".")
+  : "";
+---
+
+<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
+  <HeroSpiral tiles={tiles}>
+    <Fragment slot="overlay">
+      <p class="hud hero__hud hero__hud--tl">
+        PERSONAL LAB · 2021—2026
+      </p>
+      <p class="hud hero__hud hero__hud--bl">
+        <span class="hero__scroll-line">SCROLL / 01</span>
+      </p>
+    </Fragment>
+
+    <div class="hero__wordmark-wrap">
+      <HeroWordmark text="XEPHYRUS" />
+    </div>
+
+    <h1 class="hero__title">把界面做成可以玩的东西。</h1>
+
+    <p class="hero__lede">
+      技术分享与效果实验室。这里记录前端工程实践与学习笔记，也把做过的界面实验搬上来——点开就能玩。
+    </p>
+
+    <div class="hero__actions">
+      <a class="btn btn--primary" href={withBase("/lab/")}>
+        进入实验室
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M5 12h14M13 6l6 6-6 6"></path>
+        </svg>
+      </a>
+      <a class="btn btn--secondary" href={withBase("/blog/")}>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M4 5h16v14H4zM8 9h8M8 13h5"></path>
+        </svg>
+        阅读博客
+      </a>
+    </div>
+
+    <div class="hero__meta">
+      <a href={withBase("/rss.xml")}>RSS 订阅</a>
+      <a
+        href="https://github.com/Xephyrus/Xephyrus.github.io"
+        target="_blank"
+        rel="noopener noreferrer">GitHub</a
+      >
+      <a href={withBase("/about/")}>关于</a>
+      <span>最近更新 · {latestLabel}</span>
+    </div>
+  </HeroSpiral>
+
+  <div class="page-frame">
+    <section class="section" aria-labelledby="lab-title">
+      <SectionHeader id="lab" index="01" label="LAB" hint="效果实验室" />
+      <div class="section__body">
+        <div class="section__intro">
+          <h2 class="section__title" id="lab-title" data-reveal>
+            做过的界面，直接打开玩。
+          </h2>
+          <div>
+            <p class="section__lede" data-reveal>
+              8 个从旧站迁移的前端实验：SVG 动画、数据可视化、纯 CSS 图形与移动端交互。
+              每个都独立运行，点开就能操作。
+            </p>
+            <p class="home-section-cta">
+              <a class="text-link" href={withBase("/lab/")}>
+                全部实验
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14M13 6l6 6-6 6"></path>
+                </svg>
+              </a>
+            </p>
+          </div>
+        </div>
+
+        <div class="lab-grid">
+          {
+            demos.slice(0, 6).map((demo) => (
+              <DemoCard demo={demo} />
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="latest-title">
+      <SectionHeader
+        id="latest"
+        index="02"
+        label="LATEST"
+        hint="最新文章"
+      />
+      <div class="section__body">
+        <div class="section__intro">
+          <h2 class="section__title" id="latest-title" data-reveal>
+            最近写下的。
+          </h2>
+          <div>
+            <p class="section__lede" data-reveal>
+              前端、工程实践与学习笔记，按时间倒序。共 {posts.length} 篇。
+            </p>            <p class="home-section-cta">
+              <a class="text-link" href={withBase("/blog/")}>
+                全部文章
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14M13 6l6 6-6 6"></path>
+                </svg>
+              </a>
+            </p>
+          </div>
+        </div>
+
+        <div class="post-grid">
+          {
+            recentPosts.map((post) => (
+              <PostCard post={post} />
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="stack-title">
+      <SectionHeader id="stack" index="03" label="STACK" hint="技能与工具" />
+      <div class="section__body">
+        <div class="section__intro">
+          <h2 class="section__title" id="stack-title" data-reveal>
+            每天在用的，和让我放松的。
+          </h2>
+          <p class="section__lede" data-reveal>
+            左边是吃饭的工具，右边是不写代码时也会做的事。百分比只是自我评估，不必当真。
+          </p>
+        </div>
+
+        <div class="stack-grid corners">
+          <div class="stack-panel">
+            <div class="stack-panel__head">
+              <h3 class="stack-panel__title">技能</h3>
+              <span class="hud hud--faint">05 ITEMS</span>
+            </div>
+            {
+              skills.map((skill) => (
+                <Skill
+                  name={skill.name}
+                  percent={skill.percent}
+                  delay={skill.delay}
+                />
+              ))
+            }
+          </div>
+
+          <div class="stack-panel">
+            <div class="stack-panel__head">
+              <h3 class="stack-panel__title">爱好</h3>
+              <span class="hud hud--faint">05 ITEMS</span>
+            </div>
+            {
+              hobbies.map((hobby) => (
+                <Skill
+                  name={hobby.name}
+                  percent={hobby.percent}
+                  delay={hobby.delay}
+                />
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="spiral-title">
+      <SectionHeader id="spiral" index="04" label="SPIRAL" hint="黄金回旋" />
+      <div class="section__body">
+        <div class="section__intro">
+          <h2 class="section__title" id="spiral-title" data-reveal>
+            完美的黄金回旋。
+          </h2>
+          <p class="section__lede" data-reveal>
+            一条用黄金比例画出的曲线。它和首屏的螺旋不是同一套代码，但共享同一个执念。
+          </p>
+        </div>
+
+        <div class="spiral-stage corners">
+          <GoldenSpiral />
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

@@ -1,0 +1,236 @@
+---
+import HeaderLink from "./HeaderLink.astro";
+import BrandMark from "./BrandMark.astro";
+import ThemeToggle from "./ThemeToggle.astro";
+import { SITE_TITLE } from "../consts";
+import { withBase } from "../lib/site";
+
+const socials = [
+  { text: "X / Twitter", href: "https://x.com/maoshen63787226" },
+  {
+    text: "Facebook",
+    href: "https://www.facebook.com/profile.php?id=100082298897739",
+  },
+  { text: "GitHub", href: "https://github.com/Xephyrus/Xephyrus.github.io" },
+];
+
+const links = [
+  { href: "/", text: "首页", index: "01" },
+  { href: "/lab", text: "实验室", index: "02" },
+  { href: "/blog", text: "博客", index: "03" },
+  { href: "/about", text: "关于", index: "04" },
+];
+---
+
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="brand" href={withBase("/")} aria-label={SITE_TITLE}>
+      <BrandMark class="brand__mark" size={24} />
+      <span class="brand__name">XEPHYRUS</span>
+    </a>
+
+    <nav class="site-nav" aria-label="主导航">
+      {
+        links.map((link) => (
+          <HeaderLink href={link.href}>{link.text}</HeaderLink>
+        ))
+      }
+    </nav>
+
+    <div class="site-actions">
+      <a class="icon-btn" href={withBase("/rss.xml")} aria-label="RSS 订阅" title="RSS 订阅">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"></path>
+          <circle cx="5" cy="19" r="1.4" fill="currentColor" stroke="none"
+          ></circle>
+        </svg>
+      </a>
+      <ThemeToggle />
+      <a class="btn btn--primary site-cta" href={withBase("/lab/")}>进入实验室</a>
+      <button
+        type="button"
+        class="menu-btn"
+        data-menu-open
+        aria-controls="site-menu"
+        aria-expanded="false"
+        aria-label="打开菜单"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M4 7h16M4 12h16M4 17h16"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<dialog id="site-menu" class="site-menu" data-menu aria-label="站点菜单">
+  <div class="site-menu__head">
+    <a class="brand" href={withBase("/")} aria-label={SITE_TITLE}>
+      <BrandMark class="brand__mark" size={24} />
+      <span class="brand__name">XEPHYRUS</span>
+    </a>
+    <button
+      type="button"
+      class="icon-btn"
+      data-menu-close
+      aria-label="关闭菜单"
+      style="border-left: 1px solid var(--line)"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M6 6l12 12M18 6L6 18"></path>
+      </svg>
+    </button>
+  </div>
+
+  <div class="site-menu__body">
+    <ul class="site-menu__links">
+      {
+        links.map((link) => (
+          <li>
+            <a href={withBase(link.href)} data-menu-link>
+              {link.text}
+              <span>{link.index}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="site-menu__meta">
+      <div class="site-menu__theme" role="group" aria-label="主题">
+        <button type="button" data-theme-set="light">浅色</button>
+        <button type="button" data-theme-set="dark">深色</button>
+      </div>
+
+      <ul class="site-menu__socials">
+        {
+          socials.map((item) => (
+            <li>
+              <a href={item.href} target="_blank" rel="noopener noreferrer">
+                {item.text}
+              </a>
+            </li>
+          ))
+        }
+        <li><a href={withBase("/rss.xml")}>RSS</a></li>
+      </ul>
+
+      <p class="hud hud--faint">
+        Xephyrus Lab · Frontend / Effects / Engineering
+      </p>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const root = document.documentElement;
+  type Theme = "light" | "dark";
+
+  function isTheme(value: string | null | undefined): value is Theme {
+    return value === "light" || value === "dark";
+  }
+
+  function label(theme: Theme) {
+    return theme === "dark" ? "深色" : "浅色";
+  }
+
+  function sync(theme: Theme) {
+    root.dataset.themePref = theme;
+    document
+      .querySelectorAll<HTMLElement>("[data-theme-toggle]")
+      .forEach((el) => {
+        el.dataset.themePref = theme;
+        el.setAttribute("aria-label", `切换到${label(theme === "dark" ? "light" : "dark")}主题`);
+        el.setAttribute("title", `切换到${label(theme === "dark" ? "light" : "dark")}主题`);
+      });
+    document
+      .querySelectorAll<HTMLElement>("[data-theme-set]")
+      .forEach((el) => {
+        el.setAttribute("aria-pressed", String(el.dataset.themeSet === theme));
+      });
+  }
+
+  function apply(theme: Theme) {
+    root.dataset.theme = theme;
+    localStorage.setItem("theme", theme);
+    root.classList.add("is-theme-switching");
+    window.setTimeout(() => root.classList.remove("is-theme-switching"), 40);
+    sync(theme);
+  }
+
+  function current(): Theme {
+    return localStorage.getItem("theme") === "dark" ? "dark" : "light";
+  }
+
+  sync(current());
+
+  document
+    .querySelectorAll<HTMLElement>("[data-theme-toggle]")
+    .forEach((button) => {
+      button.addEventListener("click", () => {
+        apply(current() === "dark" ? "light" : "dark");
+      });
+    });
+
+  document
+    .querySelectorAll<HTMLElement>("[data-theme-set]")
+    .forEach((button) => {
+      button.addEventListener("click", () => {
+        const next = button.dataset.themeSet;
+        if (isTheme(next)) apply(next);
+      });
+    });
+
+  window.addEventListener("pageshow", () => sync(current()));
+
+  // Mobile menu ------------------------------------------------------------
+  const menu = document.querySelector<HTMLDialogElement>("[data-menu]");
+  const openButton = document.querySelector<HTMLElement>("[data-menu-open]");
+  const closeButton = document.querySelector<HTMLElement>("[data-menu-close]");
+
+  function openMenu() {
+    menu?.showModal();
+    openButton?.setAttribute("aria-expanded", "true");
+  }
+
+  function closeMenu() {
+    menu?.close();
+    openButton?.setAttribute("aria-expanded", "false");
+  }
+
+  openButton?.addEventListener("click", openMenu);
+  closeButton?.addEventListener("click", closeMenu);
+
+  menu?.querySelectorAll<HTMLAnchorElement>("a[href]").forEach((link) => {
+    link.addEventListener("click", closeMenu);
+  });
+
+  menu?.addEventListener("click", (event) => {
+    if (event.target === menu) closeMenu();
+  });
+
+  menu?.addEventListener("close", () => {
+    openButton?.setAttribute("aria-expanded", "false");
+  });
+</script>

@@ -1,0 +1,46 @@
+---
+interface SpiralTile {
+  label: string;
+  bg?: string;
+  fg?: string;
+}
+
+interface Props {
+  tiles: SpiralTile[];
+}
+
+const { tiles } = Astro.props;
+---
+
+<section class="hero" data-hero-spiral aria-label="首屏">
+  <canvas class="hero__canvas" data-spiral-underlay aria-hidden="true"></canvas>
+
+  <div class="hero__cards" aria-hidden="true">
+    {
+      tiles.map((tile) => (
+        <div
+          class="spiral-card spiral-card--tile"
+          data-spiral-card
+          style={`--tile-bg:${tile.bg ?? "var(--bg-sunken)"};--tile-fg:${tile.fg ?? "var(--ink)"}`}
+        >
+          <span>{tile.label}</span>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="hero__scrim" aria-hidden="true"></div>
+
+  <slot name="overlay" />
+
+  <div class="hero__content">
+    <slot />
+  </div>
+</section>
+
+<script>
+  import { mountHeroSpiral } from "../effects/hero-spiral";
+
+  const root = document.querySelector<HTMLElement>("[data-hero-spiral]");
+  if (root) mountHeroSpiral(root);
+</script>

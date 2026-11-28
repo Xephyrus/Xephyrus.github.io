@@ -1,0 +1,211 @@
+---
+// Global CSS is imported here so every page receives it through BaseLayout.
+import "../styles/tokens.css";
+import "../styles/base.css";
+import "../styles/chrome.css";
+import "../styles/effects.css";
+import "../styles/cards.css";
+import { SITE_AUTHOR, SITE_TITLE } from "../consts";
+import { absoluteUrl, SITE_ORIGIN, withBase } from "../lib/site";
+import JsonLd from "./JsonLd.astro";
+import FallbackImage from "../assets/blog-placeholder-1.jpg";
+import type { ImageMetadata } from "astro";
+
+interface Props {
+  title: string;
+  description: string;
+  image?: ImageMetadata;
+  type?: "website" | "article";
+  article?: Record<string, unknown>;
+  publishedTime?: string;
+  modifiedTime?: string;
+  section?: string;
+  tags?: string[];
+}
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? SITE_ORIGIN);
+
+const {
+  title,
+  description,
+  image = FallbackImage,
+  type = "website",
+  article,
+  publishedTime,
+  modifiedTime,
+  section,
+  tags = [],
+} = Astro.props;
+const ogImage = new URL(image.src, Astro.url);
+---
+
+<!-- Global Metadata -->
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" type="image/x-icon" href={withBase("/favicon.ico")} />
+<link rel="icon" type="image/svg+xml" href={withBase("/favicon.svg")} />
+<link rel="sitemap" href={withBase("/sitemap.xml")} />
+<link
+  rel="alternate"
+  type="application/rss+xml"
+  title={SITE_TITLE}
+  href={absoluteUrl("/rss.xml")}
+/>
+<meta name="generator" content={Astro.generator} />
+
+<!-- Fonts: public/fonts/fonts.css uses relative URLs, so base is handled there. -->
+<link rel="stylesheet" href={withBase("/fonts/fonts.css")} />
+<link
+  rel="preload"
+  href={withBase("/fonts/archivo-display.woff2")}
+  as="font"
+  type="font/woff2"
+  crossorigin
+/>
+<link
+  rel="preload"
+  href={withBase("/fonts/inter-latin.woff2")}
+  as="font"
+  type="font/woff2"
+  crossorigin
+/>
+
+<!-- Canonical URL -->
+<link rel="canonical" href={canonicalURL} />
+
+<!-- Primary Meta Tags -->
+<title>{title}</title>
+<meta name="title" content={title} />
+<meta name="description" content={description} />
+<meta
+  name="robots"
+  content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
+/>
+<meta name="author" content={SITE_AUTHOR} />
+<meta name="theme-color" content="#f2f1ee" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#121316" media="(prefers-color-scheme: dark)" />
+
+<!-- Open Graph / Facebook -->
+<meta property="og:type" content={type} />
+<meta property="og:url" content={canonicalURL} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:alt" content={title} />
+<meta property="og:site_name" content={SITE_TITLE} />
+<meta property="og:locale" content="zh_CN" />
+{
+  type === "article" && (
+    <>
+      {publishedTime && (
+        <meta property="article:published_time" content={publishedTime} />
+      )}
+      {modifiedTime && (
+        <meta property="article:modified_time" content={modifiedTime} />
+      )}
+      <meta property="article:author" content={SITE_AUTHOR} />
+      {section && <meta property="article:section" content={section} />}
+      {tags.map((tag) => (
+        <meta property="article:tag" content={tag} />
+      ))}
+    </>
+  )
+}
+
+<!-- Twitter -->
+<meta property="twitter:card" content="summary_large_image" />
+<meta property="twitter:url" content={canonicalURL} />
+<meta property="twitter:title" content={title} />
+<meta property="twitter:description" content={description} />
+<meta property="twitter:image" content={ogImage} />
+<meta property="twitter:image:alt" content={title} />
+
+<!-- LLM / answer-engine index -->
+<link
+  rel="alternate"
+  type="text/plain"
+  title="LLMs.txt"
+  href={withBase("/llms.txt")}
+/>
+
+<!-- Manifest -->
+<link
+  rel="apple-touch-icon"
+  sizes="57x57"
+  href={withBase("/favicons/apple-icon-57x57.png")}
+/>
+<link
+  rel="apple-touch-icon"
+  sizes="60x60"
+  href={withBase("/favicons/apple-icon-60x60.png")}
+/>
+<link
+  rel="apple-touch-icon"
+  sizes="72x72"
+  href={withBase("/favicons/apple-icon-72x72.png")}
+/>
+<link
+  rel="apple-touch-icon"
+  sizes="76x76"
+  href={withBase("/favicons/apple-icon-76x76.png")}
+/>
+<link
+  rel="apple-touch-icon"
+  sizes="114x114"
+  href={withBase("/favicons/apple-icon-114x114.png")}
+/>
+<link
+  rel="apple-touch-icon"
+  sizes="120x120"
+  href={withBase("/favicons/apple-icon-120x120.png")}
+/>
+<link
+  rel="apple-touch-icon"
+  sizes="144x144"
+  href={withBase("/favicons/apple-icon-144x144.png")}
+/>
+<link
+  rel="apple-touch-icon"
+  sizes="152x152"
+  href={withBase("/favicons/apple-icon-152x152.png")}
+/>
+<link
+  rel="apple-touch-icon"
+  sizes="180x180"
+  href={withBase("/favicons/apple-icon-180x180.png")}
+/>
+<link
+  rel="icon"
+  type="image/png"
+  sizes="192x192"
+  href={withBase("/favicons/android-icon-192x192.png")}
+/>
+<link
+  rel="icon"
+  type="image/png"
+  sizes="32x32"
+  href={withBase("/favicons/favicon-32x32.png")}
+/>
+<link
+  rel="icon"
+  type="image/png"
+  sizes="96x96"
+  href={withBase("/favicons/favicon-96x96.png")}
+/>
+<link
+  rel="icon"
+  type="image/png"
+  sizes="16x16"
+  href={withBase("/favicons/favicon-16x16.png")}
+/>
+<link rel="manifest" href={withBase("/favicons/manifest.json")} />
+<meta name="msapplication-TileColor" content="#f2f1ee" />
+<meta name="msapplication-config" content={withBase("/favicons/browserconfig.xml")} />
+<meta name="msapplication-TileImage" content={withBase("/favicons/ms-icon-144x144.png")} />
+
+<JsonLd article={article} />
+
+<script type="speculationrules">
+  { "prefetch": [{ "source": "document", "eagerness": "moderate" }] }
+</script>

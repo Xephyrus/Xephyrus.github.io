@@ -1,0 +1,37 @@
+---
+import type { Demo } from "../data/demos";
+import { withBase } from "../lib/site";
+
+interface Props {
+  demo: Demo;
+}
+
+const { demo } = Astro.props;
+---
+
+<article class="demo-card" data-reveal>
+  <a class="demo-card__link" href={withBase(`/lab/${demo.slug}/`)}>
+    <div class="demo-card__media">
+      <span class="demo-card__index">LAB / {demo.index}</span>
+      <img
+        src={withBase(demo.preview)}
+        alt={`${demo.title} 预览`}
+        width="720"
+        height="450"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <div class="demo-card__body">
+      <p class="hud demo-card__meta">
+        <span>{demo.category}</span>
+        <span>{demo.year}</span>
+      </p>
+      <h3 class="demo-card__title">{demo.title}</h3>
+      <p class="demo-card__sub">{demo.subtitle}</p>
+      <div class="demo-card__stack">
+        {demo.stack.map((item) => <span>{item}</span>)}
+      </div>
+    </div>
+  </a>
+</article>

@@ -1,0 +1,29 @@
+---
+import { withBase } from "../lib/site";
+
+interface Props {
+  tags: string[];
+  /** When true, tags are plain text (no links) */
+  plain?: boolean;
+}
+
+const { tags, plain = false } = Astro.props;
+---
+
+{
+  tags.length > 0 && (
+    <ul class="tag-list">
+      {tags.map((tag) => (
+        <li>
+          {plain ? (
+            <span class="tag">#{tag}</span>
+          ) : (
+            <a class="tag" href={withBase(`/tags/${encodeURIComponent(tag)}/`)}>
+              #{tag}
+            </a>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}

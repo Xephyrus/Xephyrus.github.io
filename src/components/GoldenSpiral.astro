@@ -1,0 +1,82 @@
+---
+/**
+ * Animated golden spiral — SVG lives in /public so the Astro page stays light.
+ * Loaded via <object> so SMIL animations still run.
+ */
+import { withBase } from "../lib/site";
+
+const spiralSrc = withBase("/images/golden-spiral.svg");
+---
+
+<section class="spiral-section" aria-label="黄金回旋动画">
+  <object
+    class="spiral-object"
+    type="image/svg+xml"
+    data={spiralSrc}
+    title="完美的黄金回旋"
+  >
+    <img
+      src={spiralSrc}
+      alt="黄金回旋示意图"
+      width="915"
+      height="580"
+      loading="lazy"
+    />
+  </object>
+</section>
+
+<style>
+  .spiral-section {
+    position: relative;
+    width: 100%;
+    max-width: 915px;
+    margin: 0 auto;
+    background-color: var(--bg-raised);
+    border: 1px solid var(--line);
+    box-shadow: 12px 14px 0 color-mix(in srgb, var(--line) 55%, transparent);
+    transform: rotate(-1.2deg);
+  }
+
+  .spiral-section::before,
+  .spiral-section::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: var(--bg-raised);
+    border: 1px solid var(--line);
+    pointer-events: none;
+  }
+
+  .spiral-section::before {
+    transform: rotate(-3deg);
+    z-index: -1;
+  }
+
+  .spiral-section::after {
+    transform: rotate(4deg);
+    z-index: -2;
+  }
+
+  .spiral-object {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 915 / 580;
+    border: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  @media (max-width: 720px) {
+    .spiral-section {
+      transform: rotate(-0.6deg);
+      box-shadow: 6px 8px 0 color-mix(in srgb, var(--line) 55%, transparent);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spiral-section {
+      transform: none;
+    }
+  }
+</style>

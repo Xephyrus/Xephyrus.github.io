@@ -1,0 +1,86 @@
+---
+import BaseHead from "../components/BaseHead.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import RulerScrollbar from "../components/RulerScrollbar.astro";
+import CodeBlocks from "../components/CodeBlocks.astro";
+import type { ImageMetadata } from "astro";
+import "../styles/code.css";
+
+interface Props {
+  title: string;
+  description: string;
+  image?: ImageMetadata;
+  /** Open Graph type */
+  type?: "website" | "article";
+  /** JSON-LD BlogPosting payload */
+  article?: Record<string, unknown>;
+  publishedTime?: string;
+  modifiedTime?: string;
+  section?: string;
+  tags?: string[];
+  /** Whether to add no-referrer meta (for third-party images in posts) */
+  noReferrer?: boolean;
+}
+
+const {
+  title,
+  description,
+  image,
+  type,
+  article,
+  publishedTime,
+  modifiedTime,
+  section,
+  tags,
+  noReferrer = false,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <script is:inline>
+      (() => {
+        const stored = localStorage.getItem("theme");
+        const pref = stored === "dark" ? "dark" : "light";
+        const root = document.documentElement;
+        root.dataset.theme = pref;
+        root.dataset.themePref = pref;
+        root.classList.add("js");
+      })();
+    </script>
+    <BaseHead
+      title={title}
+      description={description}
+      image={image}
+      type={type}
+      article={article}
+      publishedTime={publishedTime}
+      modifiedTime={modifiedTime}
+      section={section}
+      tags={tags}
+    />
+    {noReferrer && <meta name="referrer" content="no-referrer" />}
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">跳到主要内容</a>
+    <Header />
+    <main
+      id="main-content"
+      class="site-main"
+      role="main"
+      tabindex="-1"
+    >
+      <slot />
+    </main>
+    <Footer />
+    <CodeBlocks />
+    <RulerScrollbar />
+    <script>
+      import { initReveal } from "../effects/reveal";
+      initReveal();
+    </script>
+  </body>
+</html>

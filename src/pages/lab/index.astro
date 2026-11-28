@@ -1,0 +1,46 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import DemoCard from "../../components/DemoCard.astro";
+import { SITE_TITLE } from "../../consts";
+import { demos } from "../../data/demos";
+import "../../styles/lab.css";
+
+const years = demos.map((demo) => Number(demo.year));
+const range = `${Math.min(...years)}—${Math.max(...years)}`;
+---
+
+<BaseLayout
+  title={`实验室 | ${SITE_TITLE}`}
+  description="Xephyrus 的界面效果实验室：纯 CSS 图形、SVG 动画、数据可视化与移动端交互实验。"
+>
+  <div class="page-frame">
+    <header class="page-head page-inner">
+      <p class="hud page-head__index" data-reveal>01 / LAB</p>
+      <div class="archive-head">
+        <h1 data-reveal>实验室</h1>
+        <div>
+          <p class="page-head__lede" data-reveal>
+            把做过的界面实验搬到这里：纯 CSS 图形、SVG 动画、数据可视化与移动端交互。
+            每个实验都是独立页面，直接在上面点、拖、切换，不用装任何东西。
+          </p>
+          <div class="lab-stats">
+            <span><b>{demos.length}</b> EXPERIMENTS</span>
+            <span><b>{range}</b> YEARS</span>
+            <span><b>100%</b> STATIC</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-inner" style="padding-top: 0">
+      <div class="lab-grid">
+        {demos.map((demo) => <DemoCard demo={demo} />)}
+      </div>
+
+      <div class="lab-note">
+        <span>LAB / {String(demos.length).padStart(2, "0")} FILES · ALL RENDERED IN THE BROWSER</span>
+        <span>部分旧实验依赖外部图片或第三方编辑器，未纳入公开站。</span>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

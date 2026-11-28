@@ -1,0 +1,31 @@
+---
+interface Props {
+  name: string;
+  percent: number | string;
+  delay?: number;
+}
+
+const { name, percent } = Astro.props;
+const value = Number(percent);
+---
+
+<div
+  class="skill-row"
+  data-reveal
+  style={`--value:${value}%; --reveal-delay:${Math.round(Number(Astro.props.delay ?? 0) * 1000)}ms`}
+>
+  <div class="skill-row__head">
+    <span class="skill-row__name">{name}</span>
+    <span class="hud hud--faint">{value}%</span>
+  </div>
+  <div
+    class="skill-track"
+    role="progressbar"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    aria-valuenow={value}
+    aria-label={`${name} 熟练度 ${value}%`}
+  >
+    <span class="skill-fill"></span>
+  </div>
+</div>

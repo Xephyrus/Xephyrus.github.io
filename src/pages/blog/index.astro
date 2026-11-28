@@ -1,0 +1,57 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PostCard from "../../components/PostCard.astro";
+import { SITE_TITLE } from "../../consts";
+import { getAllPosts, getAllTags } from "../../lib/posts";
+import { withBase } from "../../lib/site";
+import "../../styles/blog.css";
+
+const posts = await getAllPosts();
+const tags = await getAllTags();
+const tagList = [...tags.entries()].sort((a, b) => b[1] - a[1]);
+---
+
+<BaseLayout
+  title={`博客 | ${SITE_TITLE}`}
+  description="Xephyrus 的技术文章与学习笔记。"
+  noReferrer={true}
+>
+  <div class="page-frame">
+    <header class="page-head page-inner">
+      <p class="hud page-head__index" data-reveal>01 / ARCHIVE</p>
+      <div class="archive-head">
+        <h1 data-reveal>博客</h1>
+        <div>
+          <p class="page-head__lede" data-reveal>
+            前端、工程实践与学习笔记，按时间倒序。共 {posts.length} 篇。
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-inner" style="padding-top: 0">
+      {
+        tagList.length > 0 && (
+          <nav class="tag-rail" aria-label="按标签筛选">
+            <a href={withBase("/tags/")}>全部标签</a>
+            {tagList.slice(0, 8).map(([tag, count]) => (
+              <a href={withBase(`/tags/${encodeURIComponent(tag)}/`)}>
+                #{tag} <span class="count">{count}</span>
+              </a>
+            ))}
+          </nav>
+        )
+      }
+
+      <div class="post-grid post-grid--two archive-grid">
+        {
+          posts.map((post, index) => (
+            <li>
+              <PostCard post={post} featured={index === 0} />
+            </li>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</BaseLayout>
