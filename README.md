@@ -149,6 +149,8 @@ tags: ["astro", "博客"]
 2. **Build and deployment → Source** 选择 **GitHub Actions**（不要选 “Deploy from a branch”）。
 3. 推送到 `master`，或到 **Actions → Deploy to GitHub Pages → Run workflow** 手动触发。
 
+> **必须选 GitHub Actions。** 如果仍选 “Deploy from a branch”，GitHub 会额外运行 Jekyll，把 `src/` 下的 `.astro` 当成 Markdown 解析并报错；分支部署还会和 Actions 部署互相覆盖。
+
 工作流文件：`.github/workflows/deploy.yml`
 
 - `withastro/action@v6`：自动安装 pnpm / Node 24、安装依赖、执行 `pnpm run build`，并把 `dist/` 上传为 Pages artifact。它内部使用 `actions/upload-pages-artifact@v5` 且开启 `include-hidden-files: true`，所以 **`.nojekyll` 也会进入 artifact**。
