@@ -168,6 +168,24 @@ export const demos: Demo[] = [
     preview: "/lab/thumbs/glitch-404.webp",
     screenshot: "/lab/previews/glitch-404.webp",
   },
+  {
+    slug: "music-player",
+    index: "09",
+    title: "SoundCloud 风格播放器",
+    subtitle: "波形进度条 + 时间轴评论 + 底部迷你条",
+    description:
+      "复刻 SoundCloud 听歌页的核心界面：彩色 Hero、橙色大播放键、可拖拽波形、时间戳评论标记，以及固定在底部的迷你播放器。",
+    category: "音频 / UI",
+    year: "2026",
+    stack: ["ESM (.mjs)", "Web Audio", "Media Session"],
+    notes: [
+      "<audio> → MediaElementSource → GainNode；play/pause 用 ~20–25ms linearRamp，rAF 对齐 AudioContext.currentTime，token/busy 取消连点旧序列。",
+      "WaveformPainter 缓存 unplayed/buffered/played 三层，播放帧只 drawImage+clip；峰值 skeleton→morph；缓冲跟 audio.buffered。",
+      "Media Session、localStorage 音量记忆、↑↓ 调音量；seek duck/unduck；空格与 ←/→ 控制播放。",
+    ],
+    preview: "/lab/thumbs/music-player.webp",
+    screenshot: "/lab/previews/music-player.webp",
+  },
 ];
 
 export const getDemo = (slug: string): Demo | undefined =>

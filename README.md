@@ -16,7 +16,7 @@
 
 ## 功能
 
-- **效果实验室 `/lab/`**：8 个可交互 demo，详情页带实现要点与技术栈说明
+- **效果实验室 `/lab/`**：9 个可交互 demo，详情页带实现要点与技术栈说明
 - Markdown / MDX 博客（Content Collections），标签归档（`/tags`、`/tags/[tag]`）
 - RSS、XML Sitemap + 可视化索引 `/sitemap/`
 - 浅色 / 深色双主题、中文界面与日期格式
@@ -115,6 +115,7 @@ tags: ["astro", "博客"]
 | 06 | 纯 CSS iPhone 摄像头 | 渐变、内阴影、伪元素 |
 | 07 | 虚拟导航 & 黏性布局 | 滚动监听、sticky 分类头、IntersectionObserver 懒加载 |
 | 08 | Glitch 404 | clip-path 分段、伪元素错位 |
+| 09 | SoundCloud 风格播放器 | Web Audio 波形、时间轴评论、底部迷你条 |
 
 ### 为什么详情页用截图，而不是 iframe
 
@@ -131,11 +132,6 @@ tags: ["astro", "博客"]
 2. 在 `src/data/demos.ts` 增加一条记录（slug、标题、技术栈、实现要点、缩略图与大图路径）。
 3. 生成 720×450 的 `public/lab/thumbs/<slug>.webp` 和 1280×800 的 `public/lab/previews/<slug>.webp`，`/lab/`、首页和详情页会自动使用。
 4. `pnpm build`，`verify-dist` 会检查缩略图、大图、站内链接与 base 路径。
-
-### 没有迁移的旧实验
-
-- **九宫格 / 视频墙**：原始 demo 依赖外部成人图片与视频链接，不适合放进公开站。
-- **Markdown 编辑器**：依赖 `http://lab.lepture.com` 的外部 editor.js，在 HTTPS 的 GitHub Pages 上会被混合内容拦截。
 
 这两个实验的源码保留在旧站备份里，需要时可以改成自包含版本再迁入。
 

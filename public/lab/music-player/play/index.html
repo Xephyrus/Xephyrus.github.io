@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-demo-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SoundCloud 风格音乐播放器 Demo：波形进度、时间轴评论、底部迷你播放条。">
+  <title>Sia - Unstoppable (Male Version) · Music Player Demo</title>
+  <!-- Satoshi stands in for licensed Söhne when the local face is unavailable -->
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap">
+  <link rel="stylesheet" href="player.css">
+  <link rel="stylesheet" href="../../demo-scrollbar.css">
+</head>
+
+<body>
+  <header class="sc-nav" aria-label="站点导航">
+    <a class="sc-nav__logo" href="./index.html" aria-label="Lab Player">
+      <svg class="sc-nav__mark" viewBox="0 0 82 37" aria-hidden="true">
+        <path fill="currentColor" d="M2.5 26.2c0-.4.1-1.2.2-1.7.6-2.6 2.4-4.8 4.8-5.9.3-.1.5 0 .5.3v13.5c0 .3-.2.5-.5.5H4.2c-1 0-1.7-.8-1.7-1.7v-5zM11.2 13.4c0-.3.2-.5.5-.4 3.1.8 5.5 3.4 6 6.6.1.5.1 1.1.1 1.6v11.1c0 .3-.2.5-.5.5h-5.6c-.3 0-.5-.2-.5-.5V13.4z" />
+        <path fill="currentColor" d="M20.8 11.7c0-.3.2-.6.5-.5 4.1 1 7.1 4.6 7.1 8.9v12.2c0 .3-.2.5-.5.5h-6.6c-.3 0-.5-.2-.5-.5V11.7zM31.2 9.6c0-.3.2-.6.5-.5 5.1.9 8.9 5.3 8.9 10.5v12.7c0 .3-.2.5-.5.5h-8.4c-.3 0-.5-.2-.5-.5V9.6z" />
+        <path fill="#ff5500" d="M53.4 7.2c-1.2-3.4-4.4-5.8-8.1-5.8-1.4 0-2.8.3-4 .9-.4.2-.5.6-.4 1 .3 1.2.5 2.5.5 3.8v25.2c0 .3.2.5.5.5h11.9c3.7 0 6.8-2.9 6.9-6.6.2-5.4-2.8-10.1-7.3-12.1-.2-.1-.3-.3-.3-.5.1-2.1-.4-4.2-1.7-6z" />
+        <path fill="currentColor" d="M62.7 18.4c.1-6.6 5.5-11.9 12.1-11.9.4 0 .7.3.7.7v5.3c0 .4-.3.7-.7.7-3.1.1-5.6 2.6-5.7 5.7v13.4c0 .3-.2.5-.5.5h-5.4c-.3 0-.5-.2-.5-.5V18.4z" />
+      </svg>
+      <span>Lab Player</span>
+    </a>
+
+    <nav class="sc-nav__links" aria-label="主导航">
+      <a class="is-active" href="./index.html">Home</a>
+      <a href="#comments">Feed</a>
+      <a href="#about">Library</a>
+    </nav>
+
+    <form class="sc-nav__search" action="#" onsubmit="return false">
+      <i data-lucide="search"></i>
+      <label class="visually-hidden" for="search">Search</label>
+      <input id="search" type="search" placeholder="Search for artists, bands, tracks, podcasts" autocomplete="off">
+    </form>
+
+    <div class="sc-nav__actions">
+      <button class="sc-nav__text-btn" type="button">Sign in</button>
+      <button class="sc-nav__cta" type="button">Create account</button>
+      <button class="sc-nav__icon-btn" type="button" aria-label="More">
+        <i data-lucide="ellipsis"></i>
+      </button>
+    </div>
+  </header>
+
+  <section class="sc-hero" aria-label="曲目播放器">
+    <div class="sc-hero__glow" aria-hidden="true"></div>
+    <div class="sc-hero__inner">
+      <div class="sc-hero__main">
+        <div class="sc-hero__top">
+          <button class="sc-play" type="button" data-play aria-pressed="false" aria-label="播放">
+            <i data-lucide="play" class="icon-play"></i>
+            <i data-lucide="pause" class="icon-pause"></i>
+          </button>
+
+          <div class="sc-meta">
+            <h1 class="sc-badge sc-badge--title" id="track-title">Sia - Unstoppable (Male Version)</h1>
+            <p class="sc-badge sc-badge--artist" id="track-artist">misterluka</p>
+          </div>
+
+          <div class="sc-hero__meta">
+            <span class="sc-hero__age">11 years ago</span>
+            <span class="sc-chip">#unstoppable</span>
+          </div>
+        </div>
+
+        <div class="sc-wave">
+          <div class="sc-wave__canvas-wrap" id="wave-scrub" role="slider" aria-label="波形进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <canvas id="wave-canvas" width="900" height="100"></canvas>
+            <div class="sc-wave__hover" id="wave-hover"></div>
+            <div class="sc-wave__tooltip" id="wave-tooltip">0:00</div>
+            <div class="sc-wave__markers" id="wave-markers"></div>
+          </div>
+          <div class="sc-wave__times">
+            <span data-time-current>0:00</span>
+            <span data-time-duration>0:00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sc-hero__art">
+        <img src="assets/cover.png" width="340" height="340" alt="Unstoppable 封面">
+      </div>
+    </div>
+  </section>
+
+  <div class="sc-shell">
+    <div class="sc-engage">
+      <div class="sc-comment-box">
+        <div class="sc-avatar" aria-hidden="true"></div>
+        <input id="comment-input" type="text" placeholder="Write a comment" maxlength="200">
+        <button class="sc-comment-box__send" type="button" aria-label="Send" data-action="comment-send">
+          <i data-lucide="send"></i>
+        </button>
+      </div>
+
+      <div class="sc-actions">
+        <button class="sc-btn" type="button" data-action="like">
+          <i data-lucide="heart"></i>
+          <span>Like</span>
+        </button>
+        <button class="sc-btn" type="button" data-action="repost">
+          <i data-lucide="repeat-2"></i>
+          <span>Repost</span>
+        </button>
+        <button class="sc-btn" type="button" data-action="share">
+          <i data-lucide="share-2"></i>
+          <span>Share</span>
+        </button>
+        <button class="sc-btn" type="button" data-action="copy">
+          <i data-lucide="link"></i>
+          <span>Copy Link</span>
+        </button>
+        <button class="sc-btn" type="button" data-action="more">
+          <i data-lucide="ellipsis"></i>
+          <span>More</span>
+        </button>
+
+        <div class="sc-stats" aria-label="统计">
+          <span title="Plays"><i data-lucide="play"></i><b id="stat-plays">—</b></span>
+          <span title="Likes"><i data-lucide="heart"></i><b id="stat-likes">—</b></span>
+          <span title="Reposts"><i data-lucide="repeat-2"></i><b id="stat-reposts">—</b></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sc-body">
+      <main>
+        <div class="sc-uploader-card">
+          <div class="sc-uploader">
+            <div class="sc-uploader__art">
+              <img src="assets/cover.png" width="50" height="50" alt="">
+            </div>
+            <div>
+              <div class="sc-uploader__name">misterluka</div>
+              <div class="sc-uploader__sub">1 follower · 1 track</div>
+            </div>
+          </div>
+          <button class="sc-follow" type="button">Follow</button>
+        </div>
+
+        <p class="sc-desc" id="desc"></p>
+        <div class="sc-tags" id="tags"></div>
+
+        <section id="comments" aria-labelledby="comments-heading">
+          <div class="sc-comments__head" id="comments-heading">
+            <div><strong id="comment-count">0</strong> comments</div>
+            <span class="sc-comments__sort">Sorted by: Newest</span>
+          </div>
+          <div id="comments-list"></div>
+        </section>
+      </main>
+
+      <aside class="sc-aside" id="about">
+        <div class="sc-aside__block">
+          <div class="sc-aside__head">
+            <h3>Related tracks</h3>
+            <button type="button" class="sc-aside__link">View all</button>
+          </div>
+          <ul class="sc-related">
+            <li>
+              <div class="sc-related__art" style="background:linear-gradient(135deg,#1a0a2e,#ff5500)"></div>
+              <div>
+                <div class="sc-related__title">Titanium (Cover)</div>
+                <div class="sc-related__artist">demo artist</div>
+                <div class="sc-related__meta">
+                  <span><i data-lucide="play"></i> 12.4K</span>
+                  <span><i data-lucide="heart"></i> 318</span>
+                </div>
+              </div>
+            </li>
+            <li>
+              <div class="sc-related__art" style="background:linear-gradient(135deg,#0b1d3a,#ff8e62)"></div>
+              <div>
+                <div class="sc-related__title">Chandelier (Acoustic)</div>
+                <div class="sc-related__artist">demo artist</div>
+                <div class="sc-related__meta">
+                  <span><i data-lucide="play"></i> 8.1K</span>
+                  <span><i data-lucide="heart"></i> 204</span>
+                </div>
+              </div>
+            </li>
+            <li>
+              <div class="sc-related__art" style="background:linear-gradient(135deg,#3a0b1d,#ffba00)"></div>
+              <div>
+                <div class="sc-related__title">Elastic Heart</div>
+                <div class="sc-related__artist">demo artist</div>
+                <div class="sc-related__meta">
+                  <span><i data-lucide="play"></i> 5.6K</span>
+                  <span><i data-lucide="heart"></i> 167</span>
+                </div>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="sc-aside__block sc-aside__block--last">
+          <h3>Demo notes</h3>
+          <p>
+            GainNode 约 20ms 淡入淡出消除爆音。空格播放/暂停，← / → 快退快进 5 秒。
+            图标来自 <a href="https://lucide.dev/" target="_blank" rel="noopener">Lucide</a>。
+          </p>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <footer class="sc-dock" aria-label="迷你播放器">
+    <div class="sc-dock__controls">
+      <button class="sc-dock__btn" type="button" aria-label="上一首" data-action="prev">
+        <i data-lucide="skip-back"></i>
+      </button>
+      <button class="sc-dock__btn sc-dock__btn--play" type="button" data-play aria-pressed="false" aria-label="播放">
+        <i data-lucide="play" class="icon-play"></i>
+        <i data-lucide="pause" class="icon-pause"></i>
+      </button>
+      <button class="sc-dock__btn" type="button" aria-label="下一首" data-action="next">
+        <i data-lucide="skip-forward"></i>
+      </button>
+      <button class="sc-dock__btn" type="button" aria-label="随机" data-action="shuffle">
+        <i data-lucide="shuffle"></i>
+      </button>
+      <button class="sc-dock__btn" type="button" aria-label="循环" data-action="repeat">
+        <i data-lucide="repeat"></i>
+      </button>
+    </div>
+
+    <div class="sc-dock__timeline">
+      <span class="sc-dock__time is-current" data-time-current>0:00</span>
+      <div class="sc-dock__scrub" id="mini-scrub" role="slider" aria-label="迷你进度条">
+        <canvas id="mini-canvas" width="400" height="28"></canvas>
+      </div>
+      <span class="sc-dock__time" data-time-duration>0:00</span>
+    </div>
+
+    <div class="sc-dock__end">
+      <div class="sc-vol" id="volume-wrap" data-level="high">
+        <button class="sc-dock__btn" type="button" id="volume-btn" aria-label="音量" aria-expanded="false" aria-controls="volume-panel">
+          <i data-lucide="volume-x" class="vol-ico vol-ico--mute" hidden></i>
+          <i data-lucide="volume-1" class="vol-ico vol-ico--low" hidden></i>
+          <i data-lucide="volume-2" class="vol-ico vol-ico--high"></i>
+        </button>
+        <div class="sc-vol__panel" id="volume-panel" hidden>
+          <label class="visually-hidden" for="volume">音量</label>
+          <input id="volume" type="range" min="0" max="1" step="0.01" value="0.9">
+          <span class="sc-vol__value" id="volume-value">90%</span>
+        </div>
+      </div>
+
+      <div class="sc-dock__track">
+        <div class="sc-dock__art">
+          <img src="assets/cover.png" width="30" height="30" alt="">
+        </div>
+        <div class="sc-dock__info">
+          <div class="sc-dock__title" id="dock-title">Sia - Unstoppable (Male Version)</div>
+          <div class="sc-dock__artist" id="dock-artist">misterluka</div>
+        </div>
+      </div>
+
+      <button class="sc-dock__btn" type="button" data-action="like" aria-label="Like">
+        <i data-lucide="heart"></i>
+      </button>
+      <button class="sc-dock__btn" type="button" data-action="playlist" aria-label="Add to playlist">
+        <i data-lucide="list-plus"></i>
+      </button>
+    </div>
+  </footer>
+
+  <div class="sc-toast" id="toast" role="status" aria-live="polite"></div>
+  <audio id="audio" preload="metadata" crossorigin="anonymous"></audio>
+
+  <script type="module" src="player.mjs"></script>
+</body>
+
+</html>
