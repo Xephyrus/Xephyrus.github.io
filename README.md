@@ -8,15 +8,16 @@
 
 ## 技术栈
 
-- **Astro 7**（`output: "static"` 静态输出、Content Collections、MDX、Shiki 双主题）
-- **pnpm 12.23.0**（`packageManager` 固定）· Node.js `>=22.23.4`（CI 使用 Node 24）
-- 手写 CSS（无 Tailwind / Bootstrap）、全量 TypeScript effect 模块
+- **Astro 7.5.6**（`output: "static"` 静态输出、Content Collections、MDX、Shiki 双主题）
+- **pnpm 12.30.1**（`packageManager` 固定）· Node.js `>=22.23.4`（CI 使用 Node 24）
+- 依赖安全：`pnpm-workspace.yaml` 的 `overrides` 锁定 `css-what` / `domutils` / `semver` 安全版本；`pnpm audit` 请走官方 registry（多数镜像不提供完整 audit）
+- 手写 CSS（无 Tailwind / Bootstrap）、全量 TypeScript effect 模块；`astro.config.ts` 使用 `@types/node`
 - 自托管 Archivo Display / Inter / Geist Mono / Instrument Serif（SIL OFL）
-- 站点本身无前端框架运行时；旧 demo 需要交互时，只在对应实验的独立页面里加载本地 Vue 2 / ECharts
+- 站点本身无前端框架运行时；旧 demo 按需加载本地 Vue 2 / ECharts，较新实验（如音乐播放器）使用原生 ESM
 
 ## 功能
 
-- **效果实验室 `/lab/`**：9 个可交互 demo，详情页带实现要点与技术栈说明
+- **效果实验室 `/lab/`**：9 个可交互 demo；详情页含实现要点、技术栈，以及带 SVG 箭头的 PREV / NEXT 翻页
 - Markdown / MDX 博客（Content Collections），标签归档（`/tags`、`/tags/[tag]`）
 - RSS、XML Sitemap + 可视化索引 `/sitemap/`
 - 浅色 / 深色双主题、中文界面与日期格式
@@ -34,14 +35,18 @@ pnpm dev          # http://localhost:4321
 pnpm build        # 生成 dist/ 并执行部署体检
 pnpm preview      # 预览构建结果
 pnpm check        # astro check 类型检查
+pnpm audit --registry https://registry.npmjs.org
 ```
 
-> `pnpm --version` 需为 `12.23.0` 或更高；`package.json` 已设置 `packageManager`，pnpm 会自动切换。
+> `pnpm --version` 需为 `12.30.1` 或更高；`package.json` 已设置 `packageManager`，pnpm 会自动切换。
+> pnpm 12.30+ 的 `overrides` / `allowBuilds` / `minimumReleaseAgeExclude` 写在 `pnpm-workspace.yaml`，不再放 `package.json` 的 `pnpm` 字段。
+> 若国内镜像尚未同步最新 `@astrojs/*` 包，可用 `pnpm install --registry https://registry.npmjs.org`。
 
 ## 目录结构
 
 ```
 .github/workflows/deploy.yml  # GitHub Pages 部署工作流（withastro/action@v6）
+pnpm-workspace.yaml           # allowBuilds、overrides、minimumReleaseAgeExclude
 scripts/
   make_favicons.py            # 从翅膀源图生成整套 favicon
   verify-dist.mjs             # 构建产物 / base / .nojekyll / 体积检查
@@ -59,17 +64,21 @@ src/
   styles/                     # tokens / base / chrome / cards / lab / 页面样式
 public/
   .nojekyll                   # 关闭 GitHub Pages 的 Jekyll 处理
+  audio/                      # 实验室托管音频（如音乐播放器曲目）
   favicons/                   # 浏览器 / Apple / Android / Windows 图标
   fonts/                      # 自托管字体、fonts.css、OFL 许可证
   images/                     # 黄金回旋等站点图片
   lab/
-    demo-scrollbar.css      # 注入到每个 demo 的共享细滚动条
-    <slug>/play/index.html  # 每个实验的独立静态页面（HTML/CSS/JS）
+    demo-scrollbar.css        # 注入到每个 demo 的共享细滚动条
+    <slug>/play/              # 每个实验的独立静态页（HTML/CSS/JS 或 ESM）
+    music-player/play/modules/# 原生 ESM：音频引擎、波形、UI
     thumbs/                   # 实验室卡片缩略图（720×450 webp）
-    vendor/                   # 仅 demo 使用的本地 Vue 2 / ECharts
+    previews/                 # 详情页大图（1280×800 webp）
+    vendor/                   # 仅旧 demo 使用的本地 Vue 2 / ECharts
 docs/
   design-system.md            # 设计规范
   effects.md                  # 可复用效果
+```
 
 ## 写文章
 
@@ -99,11 +108,11 @@ tags: ["astro", "博客"]
 
 | 位置 | 作用 |
 |---|---|
-| `public/lab/<slug>/play/index.html` | 完整可运行的 demo：HTML / CSS / JS，Vue 与 ECharts 已本地化 |
+| `public/lab/<slug>/play/index.html` | 完整可运行的 demo：HTML / CSS / JS（或 ESM） |
 | `src/data/demos.ts` | 标题、描述、分类、年份、技术栈、3 条实现要点、缩略图 + 大图路径 |
-| `src/pages/lab/[slug].astro` | Astro 详情页：说明、懒加载截图、技术栈、上一个/下一个 |
+| `src/pages/lab/[slug].astro` | Astro 详情页：说明、懒加载截图、技术栈、SVG PREV / NEXT 翻页 |
 
-已迁移的实验：
+当前实验：
 
 | # | 实验 | 技术点 |
 |---|---|---|
@@ -115,25 +124,33 @@ tags: ["astro", "博客"]
 | 06 | 纯 CSS iPhone 摄像头 | 渐变、内阴影、伪元素 |
 | 07 | 虚拟导航 & 黏性布局 | 滚动监听、sticky 分类头、IntersectionObserver 懒加载 |
 | 08 | Glitch 404 | clip-path 分段、伪元素错位 |
-| 09 | SoundCloud 风格播放器 | Web Audio 波形、时间轴评论、底部迷你条 |
+| 09 | SoundCloud 风格播放器 | 原生 ESM、GainNode 淡入淡出、波形峰值/进度缓存、Media Session |
 
 ### 为什么详情页用截图，而不是 iframe
 
 - **iframe 会拖慢整页**：旧 demo 带 Vue 2、ECharts、几十个 CSS 图标和图片，嵌进页面后即使不操作也持续占用内存与 CPU，移动端尤其明显。
 - **详情页只加载一张图**：1280×800 的 WebP 截图，`loading="lazy"` + `decoding="async"`，滚动到附近才请求，不执行任何 demo JavaScript。
-- **完整 demo 仍然能玩**：点击截图或「运行 demo」会在新窗口打开 `/lab/<slug>/play/index.html`，需要交互时才加载旧运行时。
+- **完整 demo 仍然能玩**：点击截图或「运行 demo」会在新窗口打开 `/lab/<slug>/play/index.html`，需要交互时才加载 demo 运行时。
 - **样式隔离**：demo 的 `body`、`#app`、全局 `*` 选择器只影响它自己的页面。
 - **卡片更轻**：首页和 `/lab/` 使用 720×450 缩略图，同样懒加载。
 - **滚动条统一**：`public/lab/demo-scrollbar.css` 被注入到每个 demo 的 `<head>`；浅色页面用深色半透明滑块，`data-demo-theme="dark"` 的页面自动切换为浅色滑块。
 
+### 音乐播放器（`music-player`）
+
+较新的实验，不依赖 `vendor/`：
+
+- 入口 `player.mjs` + `modules/`：`audio-engine` / `waveform` / `app` / `track` / `icons` / `utils`
+- `<audio>` → `MediaElementSource` → `GainNode`；播放/暂停约 20–25ms `linearRamp`，避免咔哒声
+- 波形三层离屏缓存；峰值与播放进度写入 `localStorage`，再次进入可跳过整轨解码
+- Media Session、键盘控制（空格 / ←→ / ↑↓）、底部迷你条与时间轴评论
+- 曲目文件放在 `public/audio/`，封面在 `play/assets/`
+
 ### 新增一个实验
 
-1. 在 `public/lab/<slug>/play/index.html` 放一个能独立打开的页面，资源用相对路径；在 `</head>` 前加 `<link rel="stylesheet" href="../../demo-scrollbar.css">`，深色页面给 `<html>` 加 `data-demo-theme="dark"`。
+1. 在 `public/lab/<slug>/play/index.html` 放一个能独立打开的页面，资源用相对路径；在 `</head>` 前加 `<link rel="stylesheet" href="../../demo-scrollbar.css">`，深色页面给 `<html>` 加 `data-demo-theme="dark"`。新实验优先原生 ESM；旧风格才引入 `vendor/` 的 Vue / ECharts。
 2. 在 `src/data/demos.ts` 增加一条记录（slug、标题、技术栈、实现要点、缩略图与大图路径）。
 3. 生成 720×450 的 `public/lab/thumbs/<slug>.webp` 和 1280×800 的 `public/lab/previews/<slug>.webp`，`/lab/`、首页和详情页会自动使用。
 4. `pnpm build`，`verify-dist` 会检查缩略图、大图、站内链接与 base 路径。
-
-这两个实验的源码保留在旧站备份里，需要时可以改成自包含版本再迁入。
 
 ## 部署到 GitHub Pages
 
@@ -257,7 +274,8 @@ CI 里如果部署到项目站点，在 `.github/workflows/deploy.yml` 的 build
 | 现象 | 原因 | 处理 |
 |---|---|---|
 | 页面能开，CSS/JS 404 | `base` 与仓库类型不匹配 | 用户站点用 `/`；项目站点用 `/<repo>/`，并确认 `verify-dist` 通过 |
-| Actions 里 build 失败 | Node / pnpm 版本或 lockfile 不一致 | 使用 Node 24 + pnpm 12.23.0；本地 `pnpm install` 后提交 `pnpm-lock.yaml` |
+| Actions 里 build 失败 | Node / pnpm 版本或 lockfile 不一致 | 使用 Node 24 + pnpm 12.30.1；本地安装后提交 `pnpm-lock.yaml` 与 `pnpm-workspace.yaml` |
+| `pnpm audit` 误报或失败 | 镜像源不提供完整 audit / 包版本 | 使用 `pnpm audit --registry https://registry.npmjs.org` |
 | 部署成功但仍是旧页面 | 浏览器 / CDN 缓存 | 强制刷新；Actions 里确认最新 run 成功 |
 | 访问子页面 404 | 只部署了 `dist` 的一部分，或 `.nojekyll` 丢失 | 检查 artifact 与 `dist/` 目录结构 |
 | 自定义域名打不开 | DNS / CNAME 未配置 | 先按 GitHub 文档配置 DNS，再加 `public/CNAME` |
@@ -268,7 +286,8 @@ CI 里如果部署到项目站点，在 `.github/workflows/deploy.yml` 的 build
 - 顶栏毛玻璃 `blur(8px)` + 60% 纸色；尺子 9px blur + `contain: paint`
 - 尺子章节高亮缓存文档位置，滚动时不再逐帧读取布局
 - 图片由 Astro 生成响应式尺寸；字体自托管、`font-display: swap`
-- 实验室详情页的大图使用 `loading="lazy"`，Vue / ECharts 只在点击「运行 demo」后的新窗口加载
+- 实验室详情页的大图使用 `loading="lazy"`；Vue / ECharts / ESM 播放器只在点击「运行 demo」后的新窗口加载
+- 音乐播放器缓存波形峰值与播放进度，重复进入时跳过整轨解码
 
 ## 设计文档
 

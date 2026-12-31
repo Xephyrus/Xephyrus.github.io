@@ -180,8 +180,8 @@ export const demos: Demo[] = [
     stack: ["ESM (.mjs)", "Web Audio", "Media Session"],
     notes: [
       "<audio> → MediaElementSource → GainNode；play/pause 用 ~20–25ms linearRamp，rAF 对齐 AudioContext.currentTime，token/busy 取消连点旧序列。",
-      "WaveformPainter 缓存 unplayed/buffered/played 三层，播放帧只 drawImage+clip；峰值 skeleton→morph；缓冲跟 audio.buffered。",
-      "Media Session、localStorage 音量记忆、↑↓ 调音量；seek duck/unduck；空格与 ←/→ 控制播放。",
+      "WaveformPainter 三层离屏缓存；峰值写入 localStorage，再次进入跳过 Web Audio 解码，首访仍 skeleton→morph。",
+      "Media Session；音量与播放进度 localStorage 记忆；↑↓ 调音量；seek duck/unduck；空格与 ←/→ 控制播放。",
     ],
     preview: "/lab/thumbs/music-player.webp",
     screenshot: "/lab/previews/music-player.webp",

@@ -1,9 +1,8 @@
-# Xephyrus Blog — Design System
+# Xephyrus — Design System
 
-This site borrows the visual language of [getartcraft.com](https://getartcraft.com/):
+技术分享 + 效果实验室站点的视觉规范。语言参考 [getartcraft.com](https://getartcraft.com/)：
 warm paper, hairline rules, HUD micro-labels, oversized display type, and a
-single electric-blue accent. The implementation is hand-written CSS with no
-utility framework.
+single electric-blue accent. 实现为手写 CSS，无 Tailwind / Bootstrap。
 
 ## Principles
 

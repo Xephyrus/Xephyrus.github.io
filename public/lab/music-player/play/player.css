@@ -1186,6 +1186,28 @@ img {
   transform: rotate(-90deg);
   background: transparent;
   cursor: pointer;
+  outline: none;
+  /* Kill Chromium / Safari focus ring that traces the rotated track+thumb. */
+  accent-color: var(--sc-orange);
+}
+
+.sc-vol__panel input[type="range"]:focus,
+.sc-vol__panel input[type="range"]:focus-visible,
+.sc-vol__panel input[type="range"]:active {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Firefox draws a harsh focus border around the whole range control. */
+.sc-vol__panel input[type="range"]::-moz-focus-outer {
+  border: 0;
+}
+
+.sc-vol__panel:focus-within {
+  border-color: rgba(255, 85, 0, 0.4);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(255, 85, 0, 0.22);
 }
 
 .sc-vol__panel input[type="range"]::-webkit-slider-runnable-track {
@@ -1204,6 +1226,11 @@ img {
   background: var(--sc-orange);
   border: 0;
   box-shadow: 0 0 0 3px rgba(255, 85, 0, 0.2);
+  transition: box-shadow 0.15s var(--ease);
+}
+
+.sc-vol__panel input[type="range"]:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px rgba(255, 85, 0, 0.35);
 }
 
 .sc-vol__panel input[type="range"]::-moz-range-track {
@@ -1218,6 +1245,11 @@ img {
   border-radius: 50%;
   background: var(--sc-orange);
   border: 0;
+  box-shadow: 0 0 0 3px rgba(255, 85, 0, 0.2);
+}
+
+.sc-vol__panel input[type="range"]:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 4px rgba(255, 85, 0, 0.35);
 }
 
 .sc-vol__value {

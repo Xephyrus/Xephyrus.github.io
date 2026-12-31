@@ -9,13 +9,17 @@ import {
   showToast,
 } from "./utils.mjs";
 import {
-  extractPeaks,
   morphPeaks,
+  readPeaksCache,
+  resolvePeaks,
   skeletonPeaks,
   WaveformPainter,
 } from "./waveform.mjs";
 
 const VOLUME_KEY = "lab-music-player-volume";
+const PROGRESS_KEY_PREFIX = "lab-music-player-progress:";
+/** Ignore restores within this many seconds of the end (treat as finished). */
+const PROGRESS_END_GUARD = 2;
 
 export class MusicPlayerApp {
   #audio = /** @type {HTMLAudioElement} */ ($("#audio"));
@@ -65,6 +69,7 @@ export class MusicPlayerApp {
   #seeking = false;
   /** True while fade-out is in progress (UI shows paused early). */
   #pausing = false;
+  #progressSaveTimer = 0;
 
   async start() {
     // Re-query after Lucide replaces icon nodes so listeners stay on live DOM.
@@ -112,12 +117,14 @@ export class MusicPlayerApp {
       this.#setPlaying(false);
       this.#syncMediaPlaybackState("paused");
       cancelAnimationFrame(this.#raf);
+      this.#storeProgress(this.#audio.currentTime, true);
       this.#render();
     });
     this.#audio.addEventListener("ended", () => {
       this.#engine.silence();
       this.#setPlaying(false);
       this.#syncMediaPlaybackState("none");
+      this.#clearProgress();
       this.#render();
     });
     this.#audio.addEventListener("loadedmetadata", () => {
@@ -125,27 +132,46 @@ export class MusicPlayerApp {
       this.#timeDuration.forEach((el) => {
         el.textContent = formatTime(this.#duration);
       });
+      this.#restoreProgress();
       this.#renderMarkers();
       this.#updateBuffered();
       this.#render();
       this.#syncMediaPosition();
     });
     this.#audio.addEventListener("progress", () => this.#updateBuffered());
-    this.#audio.addEventListener("timeupdate", () => this.#syncMediaPosition());
+    this.#audio.addEventListener("timeupdate", () => {
+      this.#syncMediaPosition();
+      this.#storeProgress(this.#audio.currentTime, false);
+    });
+
+    window.addEventListener("pagehide", () => {
+      this.#storeProgress(this.#audio.currentTime, true);
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        this.#storeProgress(this.#audio.currentTime, true);
+      }
+    });
 
     this.#audio.src = AUDIO_SRC;
     this.#audio.load();
 
-    // Quiet skeleton → morph into real amplitude (avoids a meaningless jump).
-    this.#waveScrub?.classList.add("is-loading");
-    this.#setPeaks(skeletonPeaks(BAR_COUNT));
-    this.#render();
-    const real = await extractPeaks(AUDIO_SRC, BAR_COUNT);
-    await morphPeaks(this.#peaks, real, (peaks) => {
-      this.#setPeaks(peaks);
+    // Sync cache hit paints immediately; miss decodes once then morphs in.
+    const cached = readPeaksCache(AUDIO_SRC, BAR_COUNT);
+    if (cached) {
+      this.#setPeaks(cached);
       this.#render();
-    });
-    this.#waveScrub?.classList.remove("is-loading");
+    } else {
+      this.#waveScrub?.classList.add("is-loading");
+      this.#setPeaks(skeletonPeaks(BAR_COUNT));
+      this.#render();
+      const { peaks: real } = await resolvePeaks(AUDIO_SRC, BAR_COUNT);
+      await morphPeaks(this.#peaks, real, (peaks) => {
+        this.#setPeaks(peaks);
+        this.#render();
+      });
+      this.#waveScrub?.classList.remove("is-loading");
+    }
 
     window.addEventListener("resize", () => {
       this.#wavePainter.invalidate();
@@ -197,6 +223,74 @@ export class MusicPlayerApp {
       localStorage.setItem(VOLUME_KEY, String(value));
     } catch {
       /* ignore quota / private mode */
+    }
+  }
+
+  #progressKey() {
+    return `${PROGRESS_KEY_PREFIX}${AUDIO_SRC}`;
+  }
+
+  /**
+   * @param {number} time
+   * @param {boolean} immediate flush without throttle
+   */
+  #storeProgress(time, immediate) {
+    if (!Number.isFinite(time) || time < 0) return;
+
+    const write = () => {
+      try {
+        // Near the end → clear so next visit starts fresh.
+        if (this.#duration && time >= this.#duration - PROGRESS_END_GUARD) {
+          localStorage.removeItem(this.#progressKey());
+          return;
+        }
+        localStorage.setItem(
+          this.#progressKey(),
+          JSON.stringify({ t: time, at: Date.now() }),
+        );
+      } catch {
+        /* ignore quota / private mode */
+      }
+    };
+
+    if (immediate) {
+      clearTimeout(this.#progressSaveTimer);
+      write();
+      return;
+    }
+
+    if (this.#progressSaveTimer) return;
+    this.#progressSaveTimer = window.setTimeout(() => {
+      this.#progressSaveTimer = 0;
+      write();
+    }, 800);
+  }
+
+  #clearProgress() {
+    clearTimeout(this.#progressSaveTimer);
+    this.#progressSaveTimer = 0;
+    try {
+      localStorage.removeItem(this.#progressKey());
+    } catch {
+      /* ignore */
+    }
+  }
+
+  #restoreProgress() {
+    try {
+      const raw = localStorage.getItem(this.#progressKey());
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      const t = Number(data?.t);
+      if (!Number.isFinite(t) || t <= 0) return;
+      if (!this.#duration) return;
+      if (t >= this.#duration - PROGRESS_END_GUARD) {
+        this.#clearProgress();
+        return;
+      }
+      this.#audio.currentTime = Math.min(t, this.#duration);
+    } catch {
+      /* ignore corrupt cache */
     }
   }
 
@@ -292,6 +386,7 @@ export class MusicPlayerApp {
   /** @param {() => void} apply */
   async #seek(apply) {
     await this.#engine.softenSeek(apply);
+    this.#storeProgress(this.#audio.currentTime, true);
     this.#render();
     this.#syncMediaPosition();
   }
@@ -346,6 +441,7 @@ export class MusicPlayerApp {
   #applySeekRatio(ratio) {
     if (!this.#duration) return;
     this.#audio.currentTime = ratio * this.#duration;
+    this.#storeProgress(this.#audio.currentTime, true);
     this.#render();
   }
 

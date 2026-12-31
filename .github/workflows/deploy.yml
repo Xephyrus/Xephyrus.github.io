@@ -38,7 +38,7 @@ jobs:
           # withastro/action@v6 默认就是 Node 24，这里显式写出来
           node-version: 24
           # 与 package.json 的 packageManager 保持一致
-          package-manager: pnpm@12.23.0
+          package-manager: pnpm@12.30.1
           # 先做类型检查，再构建；构建脚本末尾会执行 scripts/verify-dist.mjs：
           # 检查 .nojekyll、404.html、base 路径与 1 GB 体积上限
           build-cmd: pnpm check && pnpm build

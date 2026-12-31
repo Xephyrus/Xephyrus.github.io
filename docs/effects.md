@@ -1,9 +1,9 @@
 # Reusable Effects
 
-Two signature effects are isolated in [`src/effects/`](../src/effects). Both are
-plain TypeScript with no framework, no GSAP, no Lenis, and no build-time magic.
-Copy the TS file and the matching CSS block into another project and call the
-mount function from any client entry point.
+站点标志性动效集中在 [`src/effects/`](../src/effects)。均为纯 TypeScript，无框架 / GSAP / Lenis，无构建期魔法。
+复制对应 TS 与 CSS 到其他项目，在任意客户端入口调用 mount 即可。
+
+Two signature effects (and a tiny reveal helper) live here:
 
 - [`hero-spiral.ts`](../src/effects/hero-spiral.ts) — rotating card field.
 - [`ruler-scrollbar.ts`](../src/effects/ruler-scrollbar.ts) — ruler scrollbar.

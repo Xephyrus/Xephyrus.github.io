@@ -459,12 +459,44 @@
   color: var(--accent-ink);
 }
 
-.demo-pager a span {
+.demo-pager__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   font-family: var(--font-mono);
   font-size: 0.68rem;
+  line-height: 1;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--faint);
+}
+
+.demo-pager__label svg {
+  display: block;
+  flex-shrink: 0;
+  width: 0.9em;
+  height: 0.9em;
+  /* Uppercase mono sits optically high; nudge icon up to match cap height. */
+  position: relative;
+  top: -0.08em;
+  opacity: 0.85;
+  transition: transform 0.18s ease;
+}
+
+.demo-pager a:hover .demo-pager__label {
+  color: var(--accent-ink);
+}
+
+.demo-pager a:hover .demo-pager__label svg {
+  opacity: 1;
+}
+
+.demo-pager a:not(.demo-pager__next):hover .demo-pager__label svg {
+  transform: translateX(-2px);
+}
+
+.demo-pager__next:hover .demo-pager__label svg {
+  transform: translateX(2px);
 }
 
 .demo-pager a strong {
@@ -475,6 +507,10 @@
 .demo-pager__next {
   margin-left: auto;
   text-align: right;
+}
+
+.demo-pager__next .demo-pager__label {
+  justify-content: flex-end;
 }
 
 @media (max-width: 1000px) {

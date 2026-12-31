@@ -65,8 +65,59 @@ export function morphPeaks(from, to, onFrame, ms = 520) {
   });
 }
 
+/** Bump when peak algorithm changes so stale caches are ignored. */
+const PEAKS_CACHE_VERSION = 1;
+const PEAKS_CACHE_PREFIX = "lab-music-player-peaks";
+
+/** @param {string} url @param {number} count */
+function peaksCacheKey(url, count) {
+  return `${PEAKS_CACHE_PREFIX}:v${PEAKS_CACHE_VERSION}:${count}:${url}`;
+}
+
 /**
- * Decode local audio into normalized peak bars.
+ * @param {string} url
+ * @param {number} count
+ * @returns {Float32Array | null}
+ */
+export function readPeaksCache(url, count) {
+  try {
+    const raw = localStorage.getItem(peaksCacheKey(url, count));
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (!Array.isArray(data?.peaks) || data.peaks.length !== count) return null;
+    const out = new Float32Array(count);
+    for (let i = 0; i < count; i++) {
+      const v = Number(data.peaks[i]);
+      if (!Number.isFinite(v)) return null;
+      out[i] = v;
+    }
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * @param {string} url
+ * @param {number} count
+ * @param {Float32Array} peaks
+ */
+export function writePeaksCache(url, count, peaks) {
+  try {
+    localStorage.setItem(
+      peaksCacheKey(url, count),
+      JSON.stringify({
+        peaks: Array.from(peaks),
+        savedAt: Date.now(),
+      }),
+    );
+  } catch {
+    /* private mode / quota — ignore */
+  }
+}
+
+/**
+ * Decode local audio into normalized peak bars (no cache).
  * @param {string} url
  * @param {number} count
  * @returns {Promise<Float32Array>}
@@ -107,6 +158,21 @@ export async function extractPeaks(url, count) {
     console.warn("waveform fallback:", err);
     return proceduralPeaks(count);
   }
+}
+
+/**
+ * Resolve peaks with localStorage cache — skip Web Audio decode on revisit.
+ * @param {string} url
+ * @param {number} count
+ * @returns {Promise<{ peaks: Float32Array, fromCache: boolean }>}
+ */
+export async function resolvePeaks(url, count) {
+  const cached = readPeaksCache(url, count);
+  if (cached) return { peaks: cached, fromCache: true };
+
+  const peaks = await extractPeaks(url, count);
+  writePeaksCache(url, count, peaks);
+  return { peaks, fromCache: false };
 }
 
 /**

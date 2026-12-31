@@ -1,3 +1,12 @@
 allowBuilds:
   esbuild: true
   sharp: true
+minimumReleaseAgeExclude:
+  - '@astrojs/internal-helpers@0.14.2'
+  - '@astrojs/runtime@0.1.8'
+  - '@astrojs/vite-plugin-astro@0.1.10'
+  - astro@7.5.6
+overrides:
+  css-what@>=2.0.0 <8.1.0: ^8.1.0
+  domutils@>=1.0.0 <=4.0.2: ^4.1.0
+  semver@>=7.0.0 <7.8.6: ^7.8.6
